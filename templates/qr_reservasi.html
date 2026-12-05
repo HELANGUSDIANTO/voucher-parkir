@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>QR Code Reservasi - RS Santo Yusup</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .qr-container {
+            background: white;
+            max-width: 500px;
+            margin: 40px auto;
+            padding: 40px;
+            text-align: center;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 2px solid #667eea;
+        }
+        .qr-container h1 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        .qr-container p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+        .qr-image {
+            width: 250px;
+            height: 250px;
+            margin-bottom: 20px;
+            border: 5px solid #f8f9fa;
+            border-radius: 10px;
+        }
+        .link-text {
+            font-family: monospace;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            color: #333;
+            margin-bottom: 30px;
+            word-break: break-all;
+        }
+        .btn-print {
+            background: #28a745;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-print:hover {
+            background: #218838;
+        }
+        
+        /* Agar saat di-print (Ctrl+P), tombol dan navbar hilang */
+        @media print {
+            body { background: white; }
+            .no-print { display: none !important; }
+            .qr-container { box-shadow: none; border: 2px dashed #333; margin: 0 auto; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="no-print">
+            <h1>🖨️ QR CODE RESERVASI MANDIRI</h1>
+            <nav>
+                <a href="/" class="btn">← Dashboard</a>
+          
+            </nav>
+        </header>
+
+        <div class="qr-container">
+            <h1>🅿️ Reservasi Parkir Mandiri</h1>
+            <p>Scan QR Code di bawah ini untuk memesan tempat parkir RS Santo Yusup</p>
+            
+            <!-- Menampilkan gambar QR Code (Base64) -->
+            <img src="data:image/png;base64,{{ qr_code }}" alt="QR Code Reservasi" class="qr-image">
+            
+            <p style="margin-bottom: 5px; font-size: 12px;">Atau kunjungi tautan ini:</p>
+            <div class="link-text">{{ link }}</div>
+            
+            <button onclick="window.print()" class="btn-print no-print">🖨️ Cetak Poster QR Code</button>
+        </div>
+    </div>
+</body>
+</html>

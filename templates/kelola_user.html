@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Kelola User - Voucher Parkir</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>👥 KELOLA USER / PETUGAS</h1>
+            <nav>
+                <a href="/" class="btn">← Dashboard</a>
+            </nav>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div style="display: flex; gap: 20px; margin-top: 20px;">
+            <!-- Form Tambah User -->
+            <div style="flex: 1; background: #f8f9fa; padding: 20px; border-radius: 8px;">
+                <h3>Tambah User Baru</h3>
+                <form method="POST">
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" name="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" name="password" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Role / Jabatan</label>
+                        <select name="role" required>
+                            <option value="petugas">Petugas Parkir</option>
+                            <option value="admin">Admin / Manajer</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">➕ Tambah User</button>
+                </form>
+            </div>
+
+            <!-- Tabel Daftar User -->
+            <div style="flex: 2;">
+                <h3>Daftar Pengguna Sistem</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Role</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <td>{{ u['id'] }}</td>
+                            <td><strong>{{ u['username'] }}</strong></td>
+                            <td>
+                                {% if u['role'] == 'admin' %}
+                                    <span class="badge-aktif">Admin</span>
+                                {% else %}
+                                    <span style="background:#17a2b8; color:white; padding:3px 8px; border-radius:3px;">Petugas</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if u['username'] != current_user.username %}
+                                <a href="/hapus-user/{{ u['id'] }}" class="btn-icon delete" onclick="return confirm('Hapus user ini?')">🗑️</a>
+                                {% else %}
+                                <em>(Anda)</em>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

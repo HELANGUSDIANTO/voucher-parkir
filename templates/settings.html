@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengaturan Sistem - Voucher Parkir</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .settings-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .setting-group {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .setting-group h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .form-group small {
+            display: block;
+            margin-top: 5px;
+            color: #888;
+            font-size: 13px;
+        }
+        
+        .btn-save {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s;
+            margin-top: 10px;
+        }
+        
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚙️ PENGATURAN SISTEM</h1>
+            <nav>
+                <a href="/" class="btn">← Kembali ke Dashboard</a>
+                {% if current_user.role == 'admin' %}
+                {% endif %}
+        
+            </nav>
+        </header>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="settings-container">
+            <form method="POST" action="{{ url_for('settings') }}">
+                <!-- PENGATURAN TARIF -->
+                <div class="setting-group">
+                    <h3>💰 Tarif Parkir Harian</h3>
+                    <div class="form-group">
+                        <label>Tarif Motor (per hari)</label>
+                        <input type="number" name="tarif_motor" value="{{ settings.tarif_motor }}" min="1000" step="500" required>
+                        <small>Contoh: 7500 (tanpa titik atau koma)</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Tarif Mobil (per hari)</label>
+                        <input type="number" name="tarif_mobil" value="{{ settings.tarif_mobil }}" min="1000" step="500" required>
+                        <small>Contoh: 11000 (tanpa titik atau koma)</small>
+                    </div>
+                </div>
+
+                       <!-- BATAS MAKSIMAL HARI -->
+                <div class="setting-group">
+                    <h3>📅 Batas Maksimal Langganan</h3>
+                    <div class="form-group">
+                        <label>Maksimal Hari (Abodemen)</label>
+                        <input type="number" name="maks_hari" value="{{ settings.maks_hari }}" min="1" max="30" required>
+                    </div>
+                </div>
+
+                <!-- KAPASITAS PARKIR -->
+                <div class="setting-group" style="border-left-color: #28a745;">
+                    <h3>🏢 Kapasitas Parkir</h3>
+                    <div class="form-group">
+                        <label>Maksimal Motor (Slot)</label>
+                        <input type="number" name="kapasitas_motor" value="{{ settings.kapasitas_motor }}" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Maksimal Mobil (Slot)</label>
+                        <input type="number" name="kapasitas_mobil" value="{{ settings.kapasitas_mobil }}" min="1" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-save">💾 SIMPAN PENGATURAN</button>
+            </form>
+        
+         </div>
+</body>
+</html>

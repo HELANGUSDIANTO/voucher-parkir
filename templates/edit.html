@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Nomor Plat</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>✏️ EDIT NOMOR PLAT</h1>
+            <nav>
+                <a href="/" class="btn">← Kembali</a>
+            </nav>
+        </header>
+
+        <div class="info-box">
+            <p><strong>Nama Pasien:</strong> {{ voucher[1] }}</p>
+            <p><strong>Plat Lama:</strong> {{ voucher[2] }}</p>
+            <p><strong>Ruangan:</strong> {{ voucher[3] }}</p>
+        </div>
+
+        <form method="POST" class="form">
+           <div class="form-group">
+    <label>Nomor Plat Baru:</label>
+    <input type="text" name="plat_baru" value="{{ voucher[2] }}" required
+           style="text-transform: uppercase;"
+           oninput="this.value = this.value.toUpperCase()">
+            <button type="submit" class="btn-submit">💾 Update Plat</button>
+        </form>
+    </div>
+</body>
+</html>

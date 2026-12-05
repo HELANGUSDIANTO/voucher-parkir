@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reservasi Parkir - RS Santo Yusup</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body { background: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .public-card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 450px; }
+        .public-card h2 { text-align: center; color: #333; margin-top: 0; }
+        .public-card p { text-align: center; color: #666; font-size: 14px; margin-bottom: 25px; }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 600; color: #555; }
+        .form-group input, .form-group select { width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 16px; box-sizing: border-box; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: #667eea; }
+        
+        .btn-submit { width: 100%; padding: 15px; background: #28a745; color: white; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .btn-submit:hover { background: #218838; }
+        .login-link { text-align: center; margin-top: 20px; font-size: 13px; }
+        .login-link a { color: #667eea; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="public-card">
+        <h2>🅿️ Reservasi Parkir Mandiri</h2>
+        <p>Silakan isi data untuk memesan tempat parkir sebelum Anda tiba di RS Santo Yusup.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+            <div style="background: #e3f2fd; padding: 15px; border-radius: 8px; margin-bottom: 20px; text-align: center; color: #0d47a1; border: 1px solid #90caf9;">
+    <strong>ℹ️ Sisa Slot Parkir Hari Ini:</strong><br>
+    🏍️ Motor: <strong>{{ sisa_motor }} slot tersedia</strong><br>
+    🚗 Mobil: <strong>{{ sisa_mobil }} slot tersedia</strong>
+    
+</div>
+        <form method="POST">
+            <div class="form-group">
+                <label>Nama Lengkap</label>
+                <input type="text" name="nama" required placeholder="Contoh: BUDI SANTOSO">
+            </div>
+            
+            <div class="form-group">
+                <label>Nomor Plat Kendaraan</label>
+                <input type="text" name="plat" required placeholder="Contoh: B 1234 ABC" style="text-transform: uppercase;">
+            </div>
+
+            <div class="form-group">
+                <label>Jenis Kendaraan</label>
+                <select name="jenis" required>
+                    <option value="motor">Motor</option>
+                    <option value="mobil">Mobil</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Rencana Kedatangan</label>
+                <input type="datetime-local" name="tgl_datang" required>
+            </div>
+
+            <button type="submit" class="btn-submit">Pesan Tempat Parkir Sekarang</button>
+        </form>
+
+        <div class="login-link">
+            Petugas ? <a href="/login">Login di sini</a>
+        </div>
+    </div>
+</body>
+</html>

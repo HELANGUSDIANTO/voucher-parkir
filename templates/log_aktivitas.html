@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Log Aktivitas - Sistem Parkir</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📋 LOG AKTIVITAS</h1>
+            <nav>
+                <a href="/" class="btn">← Dashboard</a>
+            </nav>
+        </header>
+
+        <div class="table-container" style="margin-top: 20px;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Waktu</th>
+                        <th>User</th>
+                        <th>Aksi</th>
+                        <th>Detail</th>
+                        <th>IP Address</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td>{{ log['waktu'] }}</td>
+                        <td><strong>{{ log['username'] }}</strong></td>
+                        <td>
+                            {% if 'LOGIN' in log['aksi'] %}
+                                <span style="color: #28a745;">🔐 {{ log['aksi'] }}</span>
+                            {% elif 'TAMBAH' in log['aksi'] %}
+                                <span style="color: #17a2b8;">➕ {{ log['aksi'] }}</span>
+                            {% elif 'HAPUS' in log['aksi'] %}
+                                <span style="color: #dc3545;">🗑️ {{ log['aksi'] }}</span>
+                            {% else %}
+                                <span style="color: #f39c12;">✏️ {{ log['aksi'] }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ log['detail'] }}</td>
+                        <td><code>{{ log['ip_address'] }}</code></td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" style="text-align: center;">Belum ada aktivitas tercatat.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voucher Parkir - Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚗 VOUCHER PARKIR HARIAN RS. SANTO YUSUP 🏍️</h1>
+            <nav>
+                <a href="/" class="btn">Dashboard</a>
+                <a href="/tambah" class="btn btn-primary">+ Tambah Voucher</a>
+                {% if current_user.role == 'admin' %}
+                <a href="/daftar" class="btn">Daftar Semua</a>
+                <a href="/dashboard" class="btn">📊 Statistik</a>
+                {% endif %}
+                <a href="/kelola-reservasi" class="btn">📅 Reservasi Masuk</a>
+    
+    <a href="/logout" class="btn" style="background: #dc3545; color: white;">🚪 Logout</a>
+            </nav>
+        </header>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <h2>Voucher Aktif</h2>
+
+        {% if vouchers %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nama Pasien</th>
+                        <th>No Plat</th>
+                        <th>Ruangan</th>
+                        <th>Jenis</th>
+                        <th>Mulai</th>
+                        <th>Akhir</th>
+                        <th>Hari</th>
+                        <th>Total</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for v in vouchers %}
+                    <tr>
+                        <td>{{ v[0] }}</td>
+                        <td>{{ v[1] }}</td>
+                        <td>{{ v[2] }}</td>
+                        <td>{{ v[3] }}</td>
+                        <td>{{ v[4] }}</td>
+                        <td>{{ v[5] }}</td>
+                        <td>{{ v[6] }}</td>
+                        <td>{{ v[7] }} hari</td>
+                        <td>Rp {{ "{:,.0f}".format(v[8]) }}</td>
+                        <td class="actions">
+                            <a href="/detail/{{ v[0] }}" class="btn-icon detail" title="Detail">🔍</a>
+                            <a href="/edit/{{ v[0] }}" class="btn-icon edit" title="Edit Plat">✏️</a>
+                            <form action="/perpanjang/{{ v[0] }}" method="POST" style="display: inline-flex; gap: 3px; align-items: center;">
+                                <input type="number" name="tambah_hari" min="1" max="5" placeholder="Hari" required>
+                                <button type="submit" class="btn-icon edit" title="Perpanjang">➕</button>
+                            </form>
+                             {% if current_user.role == 'admin' %}
+                            <a href="/hapus/{{ v[0] }}" class="btn-icon delete" title="Nonaktifkan"
+                               onclick="return confirm('Yakin nonaktifkan voucher ini?')">🗑️</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <!-- EMPTY STATE -->
+        <div class="empty-state">
+            <div class="empty-icon">🚗</div>
+            <h3>Belum Ada Voucher Aktif</h3>
+            <p>input voucher baru ?</p>
+            <a href="/tambah" class="btn">➕ Tambah Voucher Baru</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Dark Mode Toggle -->
+    <script src="{{ url_for('static', filename='darkmode.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Semua Voucher - Voucher Parkir</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .filter-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            width: 100%;
+            padding: 8px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+        }
+
+        .filter-group input:focus,
+        .filter-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn-filter {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .btn-filter:hover {
+            background: #5a67d8;
+        }
+
+        .btn-reset {
+            background: #6c757d;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-reset:hover {
+            background: #5a6268;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .summary-card .label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .summary-card .value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .summary-card .value.aktif { color: #28a745; }
+        .summary-card .value.expired { color: #ff9800; }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin-top: 20px;
+        }
+
+        .pagination a {
+            padding: 8px 12px;
+            border: 1px solid #dee2e6;
+            text-decoration: none;
+            color: #667eea;
+            border-radius: 5px;
+        }
+
+        .pagination a.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .pagination a:hover:not(.active) {
+            background: #e9ecef;
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn-excel {
+            background: #28a745;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-pdf {
+            background: #dc3545;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-excel:hover, .btn-pdf:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📋 DAFTAR SEMUA VOUCHER</h1>
+            <nav>
+                <a href="/" class="btn">← Dashboard</a>
+                {% if current_user.role == 'admin' %}
+                <a href="/settings" class="btn">⚙️ Settings</a>
+                <a href="/kelola-user" class="btn">👥 Kelola User</a>
+                <a href="/qr-reservasi" class="btn">🖨️ Cetak QR</a>
+                <a href="/log-aktivitas" class="btn">📋 Log</a>
+                {% endif %}
+
+            </nav>
+        </header>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Summary Cards -->
+        <div class="summary-cards">
+            <div class="summary-card">
+                <div class="label">Total Voucher</div>
+                <div class="value">{{ vouchers|length }}</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">Voucher Aktif</div>
+                <div class="value aktif">{{ vouchers|selectattr('9', 'equalto', 'aktif')|list|length }}</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">Voucher Expired</div>
+                <div class="value expired">{{ vouchers|selectattr('9', 'equalto', 'expired')|list|length }}</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">Total Pendapatan</div>
+                <div class="value">Rp {{ "{:,.0f}".format(vouchers|selectattr('9', 'equalto', 'aktif')|map(attribute=8)|sum) }}</div>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <div class="filter-group">
+                <label>Cari (Nama/Plat)</label>
+                <input type="text" id="searchInput" placeholder="Ketik untuk mencari...">
+            </div>
+            <div class="filter-group">
+                <label>Status</label>
+                <select id="statusFilter">
+                    <option value="all">Semua Status</option>
+                    <option value="aktif">✅ Aktif</option>
+                    <option value="expired">⏰ Expired</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Jenis Kendaraan</label>
+                <select id="jenisFilter">
+                    <option value="all">Semua Jenis</option>
+                    <option value="motor">🏍️ Motor</option>
+                    <option value="mobil">🚗 Mobil</option>
+                </select>
+            </div>
+            <div>
+                <button onclick="filterTable()" class="btn-filter">🔍 Filter</button>
+                <a href="/daftar" class="btn-reset">↻ Reset</a>
+            </div>
+        </div>
+
+        <!-- Export Buttons -->
+        <div class="export-buttons">
+            <a href="/export-excel" class="btn-excel">📊 Export Excel</a>
+            <a href="#" onclick="exportFilteredPDF()" class="btn-pdf">📄 Export PDF</a>
+        </div>
+
+        <!-- Table -->
+        {% if vouchers %}
+        <div class="table-container">
+            <table id="voucherTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nama Pasien</th>
+                        <th>No Plat</th>
+                        <th>Ruangan</th>
+                        <th>Jenis</th>
+                        <th>Mulai</th>
+                        <th>Akhir</th>
+                        <th>Hari</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for v in vouchers %}
+                    <tr class="status-{{ v[9] }}" data-status="{{ v[9] }}" data-jenis="{{ v[4] }}">
+                        <td>{{ v[0] }}</td>
+                        <td>{{ v[1] }}</td>
+                        <td>{{ v[2] }}</td>
+                        <td>{{ v[3] }}</td>
+                        <td>{{ v[4] }}</td>
+                        <td>{{ v[5] }}</td>
+                        <td>{{ v[6] }}</td>
+                        <td>{{ v[7] }} hari</td>
+                        <td>Rp {{ "{:,.0f}".format(v[8]) }}</td>
+                        <td>
+                            {% if v[9] == 'aktif' %}
+                                <span class="badge-aktif">✅ Aktif</span>
+                            {% else %}
+                                <span class="badge-expired">⏰ Expired</span>
+                            {% endif %}
+                        </td>
+                        <td class="actions">
+                            <a href="/detail/{{ v[0] }}" class="btn-icon detail" title="Detail">🔍</a>
+                            <a href="/edit/{{ v[0] }}" class="btn-icon edit" title="Edit Plat">✏️</a>
+                            {% if v[9] == 'aktif' %}
+                            <form action="/perpanjang/{{ v[0] }}" method="POST" style="display: inline-flex; gap: 3px; align-items: center;">
+                                <input type="number" name="tambah_hari" min="1" max="5" placeholder="Hari" required>
+                                <button type="submit" class="btn-icon edit" title="Perpanjang">➕</button>
+                            </form>
+                            <a href="/hapus/{{ v[0] }}" class="btn-icon delete" title="Nonaktifkan"
+                               onclick="return confirm('Yakin nonaktifkan voucher ini?')">🗑️</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <!-- EMPTY STATE -->
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <h3>Belum Ada Data Voucher</h3>
+            <p>Mulai dengan menambahkan voucher parkir pertama Anda</p>
+            <a href="/tambah" class="btn">➕ Tambah Voucher Pertama</a>
+        </div>
+        {% endif %}
+
+    </div>
+
+    <script>
+    // Filter table function
+    function filterTable() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const statusFilter = document.getElementById('statusFilter').value;
+        const jenisFilter = document.getElementById('jenisFilter').value;
+
+        const rows = document.querySelectorAll('#voucherTable tbody tr');
+
+        rows.forEach(function(row) {
+            const text = row.textContent.toLowerCase();
+            const status = row.dataset.status;
+            const jenis = row.dataset.jenis;
+
+            const matchesSearch = searchTerm === '' || text.includes(searchTerm);
+            const matchesStatus = statusFilter === 'all' || status === statusFilter;
+            const matchesJenis = jenisFilter === 'all' || jenis === jenisFilter;
+
+            if (matchesSearch && matchesStatus && matchesJenis) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
+
+    // Event listeners
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('searchInput');
+        const statusFilter = document.getElementById('statusFilter');
+        const jenisFilter = document.getElementById('jenisFilter');
+
+        if (searchInput) {
+            searchInput.addEventListener('keyup', function(e) {
+                if (e.key === 'Enter') filterTable();
+                else filterTable();
+            });
+        }
+
+        if (statusFilter) statusFilter.addEventListener('change', filterTable);
+        if (jenisFilter) jenisFilter.addEventListener('change', filterTable);
+    });
+
+    // Export PDF with filter
+    function exportFilteredPDF() {
+        const searchTerm = document.getElementById('searchInput').value;
+        const statusFilter = document.getElementById('statusFilter').value;
+        const jenisFilter = document.getElementById('jenisFilter').value;
+
+        window.location.href = `/export-pdf-filtered?search=${encodeURIComponent(searchTerm)}&status=${statusFilter}&jenis=${jenisFilter}`;
+    }
+    </script>
+</body>
+</html>

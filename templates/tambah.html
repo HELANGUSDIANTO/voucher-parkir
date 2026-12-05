@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Tambah Voucher Parkir</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>➕ TAMBAH VOUCHER PARKIR</h1>
+            <nav>
+                <a href="/" class="btn">← Kembali</a>
+            
+            </nav>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" class="form">
+            
+            <div class="form-group">
+    <label>Nama Pasien:</label>
+    <input type="text" name="nama" required placeholder="Contoh: BUDI SANTOSO" 
+           style="text-transform: uppercase;" 
+           oninput="this.value = this.value.toUpperCase()">
+  </div>
+
+<div class="form-group">
+    <label>Nomor Plat:</label>
+    <input type="text" name="plat" required placeholder="Contoh: B 1234 ABC"
+           style="text-transform: uppercase;"
+           oninput="this.value = this.value.toUpperCase()">
+</div>
+
+            <div class="form-group">
+                <label>Ruangan:</label>
+                <select name="ruangan" required>
+                    <option value="">Pilih Ruangan</option>
+                    <option value="MARIA">MARIA</option>
+                    <option value="ANNA">ANNA</option>
+                    <option value="IGD">IGD</option>
+                    <option value="VIP">VIP</option>
+                    <option value="C1">-</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Jenis Kendaraan:</label>
+                <select name="jenis" required id="jenis" onchange="updateHarga()">
+                    <option value="">Pilih Jenis</option>
+                    <option value="motor">🏍️ Motor (Rp 7.500/hari)</option>
+                    <option value="mobil">🚗 Mobil (Rp 11.000/hari)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Jumlah Hari (1-5):</label>
+                <input type="number" name="hari" min="1" max="5" required id="hari" onchange="updateHarga()">
+            </div>
+
+            <div class="form-group">
+                <label>Total Harga:</label>
+                <div class="total-harga" id="totalHarga">Rp 0</div>
+            </div>
+
+            <button type="submit" class="btn-submit">💾 Simpan Voucher</button>
+        </form>
+    </div>
+
+    <script>
+        function updateHarga() {
+            const jenis = document.getElementById('jenis').value;
+            const hari = document.getElementById('hari').value;
+            const totalSpan = document.getElementById('totalHarga');
+            
+            if (jenis && hari) {
+                let hargaPerHari = jenis === 'motor' ? 7500 : 11000;
+                let total = hargaPerHari * hari;
+                totalSpan.innerHTML = `Rp ${total.toLocaleString('id-ID')}`;
+            } else {
+                totalSpan.innerHTML = 'Rp 0';
+            }
+        }
+    </script>
+        <!-- Dark Mode Toggle -->
+    <script src="{{ url_for('static', filename='darkmode.js') }}"></script>
+</body>
+</html>

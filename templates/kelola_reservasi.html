@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Kelola Reservasi - Voucher Parkir</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📅 DATA RESERVASI MASUK</h1>
+            <nav>
+                <a href="/" class="btn">← Dashboard</a>
+            
+            </nav>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+<h3 style="margin-top:20px;">Daftar Reservasi (Pending & Selesai)</h3>
+        {% if reservasi %}
+            <div class="table-container" style="margin-top: 20px;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nama Customer</th>
+                            <th>No Plat</th>
+                            <th>Jenis</th>
+                            <th>Jadwal Datang</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                     <!-- Di dalam tag <tbody> -->
+{% for r in reservasi %}
+<tr>
+    <td>{{ r['id'] }}</td>
+    <td>{{ r['nama'] }}</td>
+    <td>{{ r['no_plat'] }}</td>
+    <td>{{ r['jenis_kendaraan'] }}</td>
+    <td>{{ r['tgl_kedatangan'].replace('T', ' ') }}</td>
+    <td>
+        {% if r['status'] == 'pending' %}
+            <span class="badge-expired" style="background: #f39c12;">⏳ Menunggu</span>
+        {% else %}
+            <span class="badge-aktif">✅ Selesai Check-in</span>
+        {% endif %}
+    </td>
+    <td>
+        {% if r['status'] == 'pending' %}
+            <a href="/reservasi-checkin/{{ r['id'] }}" class="btn btn-primary" style="padding: 5px 10px; font-size: 12px;">✅ Check-in</a>
+        {% else %}
+            <em style="color:#888; font-size: 12px;">Selesai</em>
+        {% endif %}
+    </td>
+</tr>
+{% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state" style="margin-top: 20px;">
+                <div class="empty-icon">📭</div>
+                <h3>Belum Ada Reservasi</h3>
+                <p>Saat ini belum ada customer yang mendaftar reservasi secara mandiri.</p>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
